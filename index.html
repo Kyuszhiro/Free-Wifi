@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Free Wifi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: manipulation;
+        }
+
+        /* Header styling */
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            color: #e94560;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #a0a0a0;
+            margin-top: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Photo container */
+        .photo-container {
+            width: 100%;
+            max-width: 100%;
+            height: calc(100vh - 140px);
+            max-height: 70vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .photo-container img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            border: 3px solid #2498f7;
+            transition: transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Loading state */
+        .photo-container.loading {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            min-width: 200px;
+            min-height: 200px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Button styling */
+        .btn-container {
+            margin-top: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .btn:active {
+            background: #ff6b6b;
+            transform: scale(0.95);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            color: #666;
+            font-size: 0.75rem;
+        }
+
+        /* Error message */
+        .error-msg {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            border: 1px solid #ff6b6b;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile-specific optimizations */
+        @media screen and (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .photo-container {
+                height: calc(100vh - 130px);
+                max-height: 60vh;
+            }
+            
+            .btn {
+                padding: 14px 35px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Landscape mobile */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            body {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 10px;
+            }
+            
+            .header {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+            
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            
+            .photo-container {
+                width: calc(100% - 100px);
+                height: calc(100vh - 60px);
+                max-height: none;
+            }
+            
+            .btn-container {
+                width: 90px;
+                margin-top: 0;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+                writing-mode: vertical-rl;
+                text-orientation: mixed;
+                border-radius: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+    </div>
+
+    <div class="photo-container" id="photoContainer">
+        <img src="" alt="Photo" id="photo">
+    </div>
+
+
+    <div class="footer">
+        Powered by Free WiFi
+    </div>
+
+    <script>
+        // List of 10 image filenames
+        const images = [
+            'image1.jpg',
+            'image2.jpg',
+            'image3.jpg',
+            'image4.jpg',
+            'image5.jpg',
+            'image6.jpg',
+            'image7.jpg',
+            'image8.jpg',
+            'image9.jpg',
+            'image10.jpg'
+        ];
+
+        const img = document.getElementById('photo');
+        const container = document.getElementById('photoContainer');
+
+        function loadRandomImage() {
+            container.classList.add('loading');
+            
+            // Randomly select one image
+            const randomImage = images[Math.floor(Math.random() * images.length)];
+            img.src = randomImage;
+        }
+
+        function refreshPhoto() {
+            loadRandomImage();
+        }
+
+        // Add loading state
+        img.addEventListener('load', function() {
+            container.classList.remove('loading');
+        });
+
+        img.addEventListener('error', function() {
+            container.classList.remove('loading');
+            container.innerHTML = '<div class="error-msg">Image not found.<br>Please check the filename.</div>';
+        });
+
+        // Load initial image
+        loadRandomImage();
+    </script>
+</body>
+</html>
